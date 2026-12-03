@@ -10,7 +10,7 @@ Run a bounded, offline preflight on standalone SVG source before integrating it 
 ## Workflow
 
 1. Confirm the SVG file or directory is part of the user's authorized project. Scan only that path.
-2. Run `python scripts/svg_preflight.py PATH`. Use `--format json` for CI or `--fail-on warning` when warnings must block a release.
+2. Locate this skill folder in the agent skill directory and run its bundled `scripts/svg_preflight.py PATH` with Python 3.10+. In a clone of this repository, run `python skills/svg-motion-preflight/scripts/svg_preflight.py PATH`. Use `--format json` for CI or `--fail-on warning` when warnings must block a release.
 3. Fix errors before use. Review warnings in the asset and its integration context; do not remove requested animation just to silence a finding.
 4. For animated SVGs, inspect the reduced-motion behavior in the actual page. External CSS, JavaScript, and runtime state are outside this checker.
 5. Open the result in a browser and check a representative desktop and mobile layout, keyboard behavior when interactive, and the reduced-motion preference when available.
