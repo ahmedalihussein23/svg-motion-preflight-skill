@@ -18,6 +18,7 @@ URL_REF = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.IGNORECASE | re.DOTALL)
 ANIMATION_DECL = re.compile(r"\b(?:animation(?:-[\w-]+)?|transition(?:-[\w-]+)?)\s*:", re.I)
 UNBOUNDED = re.compile(r"(?:repeatCount\s*=\s*['\"]?indefinite|\b(?:animation(?:-[\w-]+)?\s*:[^;{}]*\binfinite\b))", re.I)
 EVENT_ATTR = re.compile(r"^on[a-z0-9_-]+$", re.I)
+REDUCED_MOTION_QUERY = re.compile(r"@media\s*\([^)]*prefers-reduced-motion\s*:\s*reduce\s*\)", re.I)
 
 
 def local_name(value: str) -> str:
@@ -66,7 +67,7 @@ def audit_file(path: Path, relative_name: str) -> list[dict]:
         return findings
     try:
         root = ET.fromstring(raw)
-    except (ET.ParseError, ValueError):
+    except (ET.ParseError, ValueError, RecursionError):
         _add(findings, relative_name, "invalid-svg", "error", "The file is not well-formed XML.")
         return findings
     if local_name(root.tag) != "svg":
@@ -132,14 +133,18 @@ def audit_file(path: Path, relative_name: str) -> list[dict]:
     root_role = root.attrib.get("role", "").lower()
     decorative = root.attrib.get("aria-hidden", "").lower() == "true" or root_role in {"presentation", "none"}
     has_root_label = bool(root.attrib.get("aria-label", "").strip() or root.attrib.get("aria-labelledby", "").strip())
-    has_title_or_desc = any(local_name(n.tag) in {"title", "desc"} and (n.text or "").strip() for n in nodes)
+    has_title_or_desc = any(local_name(n.tag) in {"title", "desc"} and (n.text or "").strip() for n in list(root))
+    labelledby = root.attrib.get("aria-labelledby", "").split()
+    for label_id in labelledby:
+        if label_id not in ids:
+            _add(findings, relative_name, "unresolved-aria-labelledby", "warning", "The root `aria-labelledby` references an ID that is not declared in this SVG.")
     if not decorative and not has_root_label and not has_title_or_desc:
         _add(findings, relative_name, "missing-accessible-name", "warning", "No root accessible name or non-empty `<title>`/`<desc>` was found; mark decorative assets explicitly when appropriate.")
 
     embedded_css = "\n".join(css_chunks)
     css_motion = bool(ANIMATION_DECL.search(embedded_css))
     has_motion = css_motion or has_smil_motion
-    if has_motion and "prefers-reduced-motion" not in embedded_css.lower():
+    if has_motion and not REDUCED_MOTION_QUERY.search(embedded_css):
         _add(findings, relative_name, "missing-reduced-motion-indicator", "warning", "Recognized motion is present but no `prefers-reduced-motion` marker appears in embedded CSS; review the final page behavior.")
     if has_unbounded_smil or (css_motion and UNBOUNDED.search(embedded_css)):
         _add(findings, relative_name, "unbounded-animation", "warning", "An indefinite animation repeat marker is present; verify a pause, stop, or reduced-motion path in context.")
