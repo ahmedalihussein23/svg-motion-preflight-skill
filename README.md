@@ -49,15 +49,15 @@ To invoke the installed skill, ask your coding agent to preflight the standalone
 
 ## Sample output
 
-Run `python scripts/svg-motion-preflight/scripts/svg_preflight.py examples/samples --format markdown`. The bundled examples intentionally produce findings so users can see report shape and severity.
+Run `python skills/svg-motion-preflight/scripts/svg_preflight.py examples/samples --format markdown`. The bundled examples intentionally produce findings so users can see report shape and severity.
 
 ## Compatibility
 
 | Target | Definition present | Runtime installation tested |
 |---|---:|---:|
-| Agent Skills `SKILL.md` format | Yes | No |
-| Codex via `skills` CLI | Installation command documented | No; verify after public release |
-| Claude Code via `skills` CLI/manual copy | Installation documented | No |
+| Agent Skills folder format | Yes (metadata + `SKILL.md`) | Format structure checked; formal external validator not run |
+| Codex via `skills` CLI | Yes | Install and copied CLI execution tested; agent runtime not tested |
+| Claude Code via `skills` CLI/manual copy | Documented | No |
 | ChatGPT direct import | Not claimed | No |
 | Cursor, Copilot, Gemini CLI | Not claimed | No |
 
