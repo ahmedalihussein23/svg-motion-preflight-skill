@@ -7,7 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "svg_preflight.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "svg-motion-preflight" / "scripts" / "svg_preflight.py"
+CLI = Path(__file__).resolve().parents[1] / "scripts" / "svg_preflight.py"
 SPEC = importlib.util.spec_from_file_location("svg_preflight", SCRIPT)
 svg = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
@@ -136,7 +137,7 @@ class SvgPreflightTests(unittest.TestCase):
 
     def test_cli_json_and_strict_warning_exit(self):
         p = self.write("warning.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>')
-        proc = subprocess.run([sys.executable, str(SCRIPT), str(p), "--format", "json", "--fail-on", "warning"], capture_output=True, text=True, check=False)
+        proc = subprocess.run([sys.executable, str(CLI), str(p), "--format", "json", "--fail-on", "warning"], capture_output=True, text=True, check=False)
         payload = json.loads(proc.stdout)
         self.assertEqual(proc.returncode, 1)
         self.assertEqual(payload["status"], "REVIEW")
