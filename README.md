@@ -4,20 +4,22 @@ An offline Agent Skill and Python CLI for checking standalone animated SVG sourc
 
 ## Problem
 
-SVG animation guidance usually helps create motion. Teams also need a repeatable source check before integrating exported SVG files: malformed XML, unsafe elements, broken local references, missing accessible naming, and motion that lacks an embedded reduced-motion cue can otherwise be missed in review.
+SVG animation guidance usually helps create motion. Teams also need a repeatable source check before integrating exported SVG files: malformed XML, unsafe elements, broken references, missing accessible naming, and motion that lacks a reduced-motion cue can otherwise be missed in review.
 
 ## What it does
 
 - Parses standalone SVG as XML without rendering or executing it.
 - Flags script elements, inline event handlers, and script-capable URL schemes.
-- Checks duplicate IDs, unresolved local fragment references, `viewBox`, and non-fragment resource references.
+- Checks duplicate IDs, unresolved local fragment and `aria-labelledby` references, `viewBox`, and non-fragment resource references.
 - Reports missing accessible naming unless the asset is explicitly decorative.
 - Detects common CSS/SMIL motion and warns when no embedded `prefers-reduced-motion` marker is present; it also warns about indefinite loops.
 - Provides Markdown/JSON output, an optional warning threshold for CI, and bounded directory scanning.
 
 ## Differentiation
 
-The `svg-animation` skill in `iart-ai/web-animation-skills` teaches SVG motion techniques. SVG Skills repositories also focus on creating or editing SVGs. This project focuses on a separate integration step: deterministic, offline source preflight with explicit limits. It does not generate animation, sanitize files, render a browser page, or certify security/accessibility. The skills.sh listing reported 4.2K installs for `svg-animation` when checked on 2026-12-03; that is a skill-specific installs figure, not repository stars or proof of demand for this checker.
+The `svg-animation` skill in `iart-ai/web-animation-skills` teaches SVG motion techniques. Its skills.sh listing showed 5.8K installs and 121 GitHub stars when checked on 2026-12-03; installs and repository stars are separate metrics and indicate interest in SVG animation, not demand for this checker.
+
+A closer comparator is [`edilec/svg-semantic-layout-auditor`](https://github.com/edilec/svg-semantic-layout-auditor), a more comprehensive dependency-free Node.js auditor covering SVG semantics, references, security, dimensions, and layout heuristics. Use it when those broader checks are needed. This project is narrower: it packages an installable Agent Skill and a Python-standard-library CLI focused on standalone animated SVG review, including CSS/SMIL motion, reduced-motion source cues, and indefinite loops, without requiring a Node toolchain. It is not claimed to be more capable than that auditor.
 
 ## Install
 
