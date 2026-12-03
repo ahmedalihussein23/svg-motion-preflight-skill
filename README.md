@@ -39,8 +39,8 @@ Manual installation:
 ## Quick start
 
 ```bash
-python scripts/svg_preflight.py path/to/icon.svg
-python scripts/svg_preflight.py public/icons --format json --fail-on warning
+python skills/svg-motion-preflight/scripts/svg_preflight.py path/to/icon.svg
+python skills/svg-motion-preflight/scripts/svg_preflight.py public/icons --format json --fail-on warning
 ```
 
 Exit status is nonzero for errors by default. `--fail-on warning` also fails when any warning exists; `--fail-on none` reports findings without failing on warnings (errors still fail).
@@ -49,7 +49,7 @@ To invoke the installed skill, ask your coding agent to preflight the standalone
 
 ## Sample output
 
-Run `python scripts/svg_preflight.py examples/samples --format markdown`. The bundled examples intentionally produce findings so users can see report shape and severity.
+Run `python scripts/svg-motion-preflight/scripts/svg_preflight.py examples/samples --format markdown`. The bundled examples intentionally produce findings so users can see report shape and severity.
 
 ## Compatibility
 
@@ -67,7 +67,7 @@ The Python CLI uses the standard library and has no third-party dependency.
 
 ```bash
 python -m unittest discover -s tests -v
-python -m py_compile scripts/svg_preflight.py
+python -m py_compile scripts/svg_preflight.py skills/svg-motion-preflight/scripts/svg_preflight.py
 ```
 
 The suite covers valid and malformed XML, unsafe constructs, IDs/references, viewBox, naming, CSS/SMIL motion cues, size bounds, symlinks, excluded directories, CLI output, and checks that the script does not use network/execution APIs.
