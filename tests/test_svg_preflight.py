@@ -92,6 +92,18 @@ class SvgPreflightTests(unittest.TestCase):
         self.assertIn("missing-reduced-motion-indicator", rules)
         self.assertIn("unbounded-animation", rules)
 
+    def test_reduced_motion_text_without_media_query_is_not_recognized(self):
+        p = self.write("misleading-motion.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><style>/* prefers-reduced-motion: reduce */ .x{animation:spin 1s}</style></svg>')
+        self.assertIn("missing-reduced-motion-indicator", self.rules(p))
+
+    def test_nested_title_does_not_name_root_svg(self):
+        p = self.write("nested-title.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><g><title>Nested</title></g></svg>')
+        self.assertIn("missing-accessible-name", self.rules(p))
+
+    def test_unresolved_aria_labelledby_is_reported(self):
+        p = self.write("missing-label-ref.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" aria-labelledby="missing"/>')
+        self.assertIn("unresolved-aria-labelledby", self.rules(p))
+
     def test_embedded_reduced_motion_marker_is_recognized(self):
         p = self.write("reduced.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" aria-hidden="true"><style>.x{animation:spin 1s}@media(prefers-reduced-motion: reduce){.x{animation:none}}</style></svg>')
         self.assertNotIn("missing-reduced-motion-indicator", self.rules(p))
